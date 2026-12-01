@@ -656,6 +656,7 @@ window.HomeController = {
     this.uploadedFiles = [...this.currentPinnedFiles];
     this.updateActiveAgent(chat.agent || 'Juno 2.5');
     history.innerHTML = chat.html;
+    this.wrapTables(history);
     this.setWelcomeVisible(false);
     this.clearChatSearch();
     this.renderFilesPanel();
@@ -828,7 +829,19 @@ window.HomeController = {
       </div>
     `;
 
+    this.wrapTables(history);
     history.scrollTop = history.scrollHeight;
+  },
+
+  // Put each markdown table in a height-capped scroll box (also fixes chats saved before this existed)
+  wrapTables(root) {
+    root.querySelectorAll('.markdown-body table').forEach(table => {
+      if (table.parentElement.classList.contains('table-scroll')) return;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'table-scroll';
+      table.parentNode.insertBefore(wrapper, table);
+      wrapper.appendChild(table);
+    });
   },
 
   getMessageActionsHtml(role) {

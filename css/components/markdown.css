@@ -27,7 +27,6 @@
     max-height: min(360px, 45vh);
     max-width: 100%;
     overflow: auto;
-    overscroll-behavior: contain;
     margin: 16px 0;
     border: 1px solid #ddd;
     border-radius: 8px;
@@ -44,13 +43,24 @@
     margin: 0;
 }
 
-.markdown-body .table-scroll th,
-.markdown-body .table-scroll td {
+/* Fallback: a table that never got wrapped still scrolls on its own */
+.markdown-body .message-content > table {
+    display: block;
+    max-height: min(360px, 45vh);
+    max-width: 100%;
+    overflow: auto;
+    margin: 16px 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.markdown-body table th,
+.markdown-body table td {
     overflow-wrap: normal;
     white-space: nowrap;
 }
 
-.markdown-body .table-scroll thead th {
+.markdown-body table thead th {
     position: sticky;
     top: 0;
     z-index: 1;
