@@ -1,0 +1,154 @@
+/* Home: welcome layer and quick prompts */
+.welcome-layer {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    min-height: 0
+}
+
+.welcome-inner {
+    width: min(760px, 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    margin-top: -7vh;
+    transition: transform .3s ease, opacity .24s ease
+}
+
+.welcome-layer.is-moving-to-chat .welcome-inner {
+    transform: translateY(42vh) scale(.96);
+    opacity: 0
+}
+
+.welcome-inner h1 {
+    margin: 0;
+    font-size: 68px;
+    line-height: 1;
+    font-weight: 700;
+    color: var(--main-text);
+    letter-spacing: 0;
+    text-align: center
+}
+
+.welcome-composer {
+    position: relative;
+    width: 100%;
+    min-height: 54px;
+    border-radius: 999px;
+    background: var(--composer-bg);
+    border: 1px solid var(--composer-border);
+    box-shadow: var(--composer-shadow);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px
+}
+
+.welcome-composer textarea {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.4;
+    resize: none;
+    min-height: 26px;
+    max-height: 120px;
+    padding: 3px 0
+}
+
+.welcome-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--icon-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex: none
+}
+
+.welcome-icon-btn:hover {
+    background: var(--icon-hover-bg);
+    color: var(--icon-hover-color)
+}
+
+.welcome-tray {
+    width: min(680px, 100%);
+    justify-content: center
+}
+
+.quick-prompts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: -10px
+}
+
+.quick-prompts button {
+    height: 32px;
+    border-radius: 999px;
+    border: 1px solid var(--icon-border);
+    background: var(--icon-bg);
+    color: var(--icon-color);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 0 12px;
+    cursor: pointer
+}
+
+.quick-prompts button:hover {
+    background: var(--icon-hover-bg);
+    color: var(--icon-hover-color);
+    border-color: var(--tile-hover-border)
+}
+
+#chat-history:not(.is-active-chat) {
+    display: none !important
+}
+
+@media (max-width:640px) {
+    .welcome-layer {
+        padding: 20px
+    }
+
+    .welcome-inner {
+        gap: 22px;
+        margin-top: -4vh
+    }
+
+    .welcome-inner h1 {
+        font-size: 42px
+    }
+
+    .welcome-composer {
+        border-radius: 22px
+    }
+
+    .welcome-icon-btn {
+        width: 34px;
+        height: 34px
+    }
+
+    .quick-prompts {
+        justify-content: flex-start;
+        width: 100%;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 2px
+    }
+
+    .quick-prompts button {
+        flex: none
+    }
+}
