@@ -28,7 +28,7 @@
     max-width: 100%;
     overflow: auto;
     margin: 16px 0;
-    border: 1px solid #ddd;
+    border: 1px solid var(--icon-border);
     border-radius: 8px;
 }
 
@@ -50,7 +50,7 @@
     max-width: 100%;
     overflow: auto;
     margin: 16px 0;
-    border: 1px solid #ddd;
+    border: 1px solid var(--icon-border);
     border-radius: 8px;
 }
 
@@ -68,8 +68,8 @@
 
 .markdown-body th,
 .markdown-body td {
-    border-right: 1px solid #ddd;
-    border-bottom: 1px solid #ddd;
+    border-right: 1px solid var(--icon-border);
+    border-bottom: 1px solid var(--icon-border);
     padding: 10px 12px;
     text-align: left;
 }
@@ -84,16 +84,16 @@
 }
 
 .markdown-body th {
-    background: #f5f5f5;
+    background: var(--pill-bg);
     font-weight: 600;
 }
 
 .markdown-body tr:nth-child(even) {
-    background: #fafafa;
+    background: var(--tile-hover-bg);
 }
 
 .markdown-body code {
-    background: #f4f4f4;
+    background: var(--pill-bg);
     padding: 2px 5px;
     border-radius: 4px;
     font-family: Consolas, monospace;
@@ -108,10 +108,10 @@
 }
 
 .markdown-body blockquote {
-    border-left: 4px solid #ccc;
+    border-left: 4px solid var(--icon-border);
     padding-left: 12px;
     margin: 12px 0;
-    color: #666;
+    color: var(--label);
 }
 
 .markdown-body img {
