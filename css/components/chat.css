@@ -28,6 +28,10 @@
 }
 
 .chat-bubble.assistant {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     background: var(--tile-bg);
     border: 1px solid var(--tile-border);
     color: var(--main-text);

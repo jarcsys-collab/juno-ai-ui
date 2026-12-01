@@ -23,18 +23,54 @@
     margin: 4px 0;
 }
 
+.markdown-body .table-scroll {
+    max-height: min(360px, 45vh);
+    max-width: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    margin: 16px 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
 .markdown-body table {
     width: 100%;
-    border-collapse: collapse;
-    margin: 16px 0;
+    border-collapse: separate;
+    border-spacing: 0;
     font-size: 14px;
+}
+
+.markdown-body .table-scroll table {
+    margin: 0;
+}
+
+.markdown-body .table-scroll th,
+.markdown-body .table-scroll td {
+    overflow-wrap: normal;
+    white-space: nowrap;
+}
+
+.markdown-body .table-scroll thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
 }
 
 .markdown-body th,
 .markdown-body td {
-    border: 1px solid #ddd;
+    border-right: 1px solid #ddd;
+    border-bottom: 1px solid #ddd;
     padding: 10px 12px;
     text-align: left;
+}
+
+.markdown-body th:last-child,
+.markdown-body td:last-child {
+    border-right: 0;
+}
+
+.markdown-body tbody tr:last-child td {
+    border-bottom: 0;
 }
 
 .markdown-body th {
