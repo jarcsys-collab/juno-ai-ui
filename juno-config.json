@@ -1,0 +1,7 @@
+{
+  "_comment": "PUBLIC SETTINGS ONLY: Microsoft Entra IDs are public identifiers, not secrets. Never put a secret here. tenantId and clientId come from the Juno app registration (Entra admin centre > App registrations > Juno > Overview). apiScope defaults to api://<clientId>/access_as_user. chatWebhookUrl is the n8n chat webhook, which must check the Microsoft token (n8n/verify-entra-token.js in the OneJarc repo).",
+  "tenantId": "PASTE_DIRECTORY_TENANT_ID",
+  "clientId": "PASTE_APPLICATION_CLIENT_ID",
+  "apiScope": "",
+  "chatWebhookUrl": "https://jarc-juno.app.n8n.cloud/webhook/chat"
+}

@@ -431,12 +431,16 @@ window.HomeController = {
     this.setLoading(true);
 
     try {
+      // The n8n chat webhook answers only a signed-in JARC person: it checks this Microsoft token (authController.js).
+      const [config, accessToken] = await Promise.all([window.AuthController.config(), window.AuthController.getAccessToken()]);
       const response = await fetch(
-        "https://jarc-juno.app.n8n.cloud/webhook/chat",
+        config.chatWebhookUrl,
         {
           method: "POST",
+          credentials: "omit",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${accessToken}`
           },
           body: JSON.stringify({
             message,
@@ -458,6 +462,8 @@ window.HomeController = {
         }
       );
 
+      if (response.status === 401) throw window.AuthController.signInRequired();
+      if (!response.ok) throw new Error(`Chat request failed (HTTP ${response.status}).`);
       const data = await response.json();
       const replyContent = this.getReplyContent(data);
       const hasImageReply = this.hasImageReply(data, replyContent);
@@ -475,7 +481,13 @@ window.HomeController = {
     } catch (error) {
       console.error(error);
       this.removeThinkingMessage(thinkingId);
-      this.addAssistantMessage("Unable to contact Juno. Please check your connection and try again.");
+      if (error && error.code === 'SIGN_IN_REQUIRED') {
+        // The message stays in this chat (saved to recents below); signing in again brings the person back here.
+        this.addAssistantMessage("Your sign-in has ended. Taking you to sign in again…");
+        setTimeout(() => window.AuthController.signInAgain(), 1500);
+      } else {
+        this.addAssistantMessage("Unable to contact Juno. Please check your connection and try again.");
+      }
     } finally {
       this.setLoading(false);
       this.saveCurrentChatToRecents();

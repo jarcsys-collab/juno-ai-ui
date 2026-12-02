@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <title>Juno v28</title>
 <script>
-const isLoggedIn = localStorage.getItem('juno-authenticated') === 'true';
-window.location.href = isLoggedIn ? 'Views/Home/index.html' : 'Views/Login/index.html';
+// Signed in in this tab (Microsoft, see Controllers/authController.js) → Home, otherwise the sign-in screen.
+// The query (?sso=1&login_hint=… from OneJarc) goes along so sign-in can start by itself.
+let signedIn = false;
+try { signedIn = Boolean(sessionStorage.getItem('juno-signed-in')); } catch (e) { signedIn = false; }
+window.location.replace((signedIn ? 'Views/Home/index.html' : 'Views/Login/index.html') + window.location.search);
 </script>
 </head>
 <body>

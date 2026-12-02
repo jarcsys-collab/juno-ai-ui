@@ -353,7 +353,7 @@
 .login-panel{width:100%;max-width:460px}
 .login-brand{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:28px;font-size:20px;font-weight:800;color:#F5F7F8}
 .login-mark{width:31px;height:31px;border-radius:9px;background:linear-gradient(135deg,var(--accent),#8E6CEF);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:800}
-.login-card{min-height:536px;box-sizing:border-box;background:rgba(31,31,31,.94);border:1px solid #303030;border-radius:16px;padding:34px;box-shadow:0 24px 70px rgba(0,0,0,.34)}
+.login-card{box-sizing:border-box;background:rgba(31,31,31,.94);border:1px solid #303030;border-radius:16px;padding:34px;box-shadow:0 24px 70px rgba(0,0,0,.34)}
 .login-card h1{font-size:24px;line-height:1.2;margin:0 0 6px}
 .login-card p{margin:0 0 28px;color:#A7B0B4;font-size:15px}
 .login-form{display:flex;flex-direction:column;gap:12px}
@@ -373,6 +373,9 @@
 .login-submit{height:50px;border:none;border-radius:10px;background:var(--brand-teal);color:#fff;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;margin-top:8px}
 .login-submit:hover{background:var(--brand-teal-hover)}
 .login-submit:focus-visible{outline:2px solid rgba(0,214,201,.65);outline-offset:2px}
+.login-submit:disabled{opacity:.55;cursor:progress}
+.login-submit:disabled:hover{background:var(--brand-teal)}
+.login-card .login-status{min-height:18px;margin:2px 0 0;text-align:center;color:#A7B0B4;font-size:13px}
 .login-signup{text-align:center;color:#A7B0B4;font-size:15px;margin:24px 0 0}
 .login-signup a{color:var(--accent);font-weight:600}
 .medtek-watermark{position:fixed;right:18px;bottom:14px;display:flex;align-items:center;gap:6px;color:#A7B0B4;font-size:11px;font-weight:700;opacity:.16;pointer-events:none;animation:medtekPulse 4.8s ease-in-out infinite}
