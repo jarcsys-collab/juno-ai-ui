@@ -1,0 +1,11 @@
+{
+  "name": "juno-ai-ui",
+  "private": true,
+  "description": "Juno, served as a static site by server.js (Railway). No dependencies, no build step.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}
