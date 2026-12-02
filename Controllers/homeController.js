@@ -44,7 +44,7 @@ window.HomeController = {
     this.wireConversationLink();
     this.wireQuickPrompts();
     this.restoreDrafts();
-    this.openPendingRecentChat();
+    this.initRouter();
     this.updateChatHeader();
   },
 
@@ -579,6 +579,7 @@ window.HomeController = {
     this.updateActiveAgent('reset');
     this.setWelcomeVisible(true);
     this.updateChatHeader();
+    window.ChatRouter.navigate('/');
   },
 
   ensureCurrentConversation(message = '', files = []) {
@@ -587,6 +588,10 @@ window.HomeController = {
         ? window.crypto.randomUUID()
         : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
       this.currentChatId = `chat-${uuid}`;
+      // A brand-new chat takes over the "/" entry instead of adding a history step
+      if (window.ChatRouter.currentPath() === '/') {
+        window.ChatRouter.replace(window.ChatRouter.chatPath(this.currentChatId));
+      }
     }
 
     if (!this.currentChatTitle) {
@@ -636,7 +641,7 @@ window.HomeController = {
       : JSON.parse(localStorage.getItem('juno-recent-chats') || '[]');
     const chat = chats.find(item => item.id === chatId);
     const history = document.getElementById('chat-history');
-    if (!chat || !history) return;
+    if (!chat || !history) return false;
 
     this.currentChatId = chat.id;
     this.currentChatTitle = chat.title;
@@ -644,21 +649,53 @@ window.HomeController = {
     this.uploadedFiles = [...this.currentPinnedFiles];
     this.updateActiveAgent(chat.agent || 'Juno 2.5');
     history.innerHTML = chat.html;
+    this.wrapTables(history);
     this.setWelcomeVisible(false);
     this.clearChatSearch();
     this.renderFilesPanel();
     this.updateChatHeader();
     history.scrollTop = history.scrollHeight;
+    return true;
   },
 
-  openPendingRecentChat() {
-    const pendingKey = window.SidebarController?.pendingChatKey || 'juno-open-chat-id';
-    const urlChatId = new URLSearchParams(window.location.search).get('chat');
-    const pendingChatId = urlChatId || localStorage.getItem(pendingKey);
-    if (!pendingChatId) return;
+  initRouter() {
+    const router = window.ChatRouter;
 
+    // Old ?chat=<id> links and the old localStorage hand-off become #/chat/<id>
+    const pendingKey = window.SidebarController?.pendingChatKey || 'juno-open-chat-id';
+    const url = new URL(window.location.href);
+    const legacyChatId = url.searchParams.get('chat') || localStorage.getItem(pendingKey);
     localStorage.removeItem(pendingKey);
-    this.loadRecentChat(pendingChatId);
+    if (legacyChatId) {
+      url.searchParams.delete('chat');
+      url.hash = router.chatPath(legacyChatId);
+      window.history.replaceState(window.history.state, '', url);
+    }
+
+    router
+      .on('/', () => {
+        if (this.currentChatId) this.startNewChat();
+      })
+      .on('/chat/:id', ({ id }) => this.showChat(id))
+      .start();
+  },
+
+  // Public entry point: change the URL, the router then loads the chat
+  openChat(chatId) {
+    if (!chatId) return;
+    window.ChatRouter.navigate(window.ChatRouter.chatPath(chatId));
+  },
+
+  // Route handler for #/chat/<id>
+  showChat(chatId) {
+    if (chatId === this.currentChatId) return;
+
+    this.saveCurrentChatToRecents();
+    if (this.loadRecentChat(chatId)) return;
+
+    window.SidebarController?.showNotice?.('That conversation could not be found.');
+    window.ChatRouter.replace('/');
+    if (this.currentChatId) this.startNewChat();
   },
 
   getChatTitle(value) {
@@ -816,7 +853,19 @@ window.HomeController = {
       </div>
     `;
 
+    this.wrapTables(history);
     history.scrollTop = history.scrollHeight;
+  },
+
+  // Put each markdown table in a height-capped scroll box (also fixes chats saved before this existed)
+  wrapTables(root) {
+    root.querySelectorAll('.markdown-body table').forEach(table => {
+      if (table.parentElement.classList.contains('table-scroll')) return;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'table-scroll';
+      table.parentNode.insertBefore(wrapper, table);
+      wrapper.appendChild(table);
+    });
   },
 
   getMessageActionsHtml(role) {
@@ -1112,12 +1161,11 @@ window.HomeController = {
     if (!history?.innerHTML.trim()) return;
 
     this.saveCurrentChatToRecents();
-    const url = new URL(window.location.href);
-    url.searchParams.set('chat', this.currentChatId);
+    const link = window.ChatRouter.href(window.ChatRouter.chatPath(this.currentChatId));
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(url.toString());
+      navigator.clipboard.writeText(link);
     } else {
-      window.prompt('Copy conversation link', url.toString());
+      window.prompt('Copy conversation link', link);
     }
     window.SidebarController?.showNotice?.('Conversation link copied.');
   },

@@ -270,13 +270,12 @@ window.SidebarController = {
   openRecentChat(chatId) {
     if (!chatId) return;
 
-    if (window.HomeController && typeof window.HomeController.loadRecentChat === 'function') {
-      window.HomeController.loadRecentChat(chatId);
+    if (window.HomeController && typeof window.HomeController.openChat === 'function') {
+      window.HomeController.openChat(chatId);
       return;
     }
 
-    localStorage.setItem(this.pendingChatKey, chatId);
-    window.location.href = '../Home/index.html';
+    window.location.href = `../Home/index.html#/chat/${encodeURIComponent(chatId)}`;
   },
 
   renderConversationSearchResults(query = this.searchQuery || '') {

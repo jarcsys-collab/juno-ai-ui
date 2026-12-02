@@ -1,0 +1,123 @@
+/* Markdown rendering inside assistant messages */
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4 {
+    margin: 16px 0 10px;
+    font-weight: 600;
+}
+
+.markdown-body p {
+    margin: 8px 0;
+    line-height: 1.6;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+    margin: 8px 0;
+    padding-left: 24px;
+}
+
+.markdown-body li {
+    margin: 4px 0;
+}
+
+.markdown-body .table-scroll {
+    max-height: min(360px, 45vh);
+    max-width: 100%;
+    overflow: auto;
+    margin: 16px 0;
+    border: 1px solid var(--icon-border);
+    border-radius: 8px;
+}
+
+.markdown-body table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+}
+
+.markdown-body .table-scroll table {
+    margin: 0;
+}
+
+/* Fallback: a table that never got wrapped still scrolls on its own */
+.markdown-body .message-content > table {
+    display: block;
+    max-height: min(360px, 45vh);
+    max-width: 100%;
+    overflow: auto;
+    margin: 16px 0;
+    border: 1px solid var(--icon-border);
+    border-radius: 8px;
+}
+
+.markdown-body table th,
+.markdown-body table td {
+    overflow-wrap: normal;
+    white-space: nowrap;
+}
+
+.markdown-body table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.markdown-body th,
+.markdown-body td {
+    border-right: 1px solid var(--icon-border);
+    border-bottom: 1px solid var(--icon-border);
+    padding: 10px 12px;
+    text-align: left;
+}
+
+.markdown-body th:last-child,
+.markdown-body td:last-child {
+    border-right: 0;
+}
+
+.markdown-body tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.markdown-body th {
+    background: var(--pill-bg);
+    font-weight: 600;
+}
+
+.markdown-body tr:nth-child(even) {
+    background: var(--tile-hover-bg);
+}
+
+.markdown-body code {
+    background: var(--pill-bg);
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+}
+
+.markdown-body pre {
+    background: #1e1e1e;
+    color: #fff;
+    padding: 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+.markdown-body blockquote {
+    border-left: 4px solid var(--icon-border);
+    padding-left: 12px;
+    margin: 12px 0;
+    color: var(--label);
+}
+
+.markdown-body img {
+    max-width: min(100%, 520px);
+    border-radius: 12px;
+    border: 1px solid var(--tile-border);
+    display: block;
+    margin: 10px 0
+}
