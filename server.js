@@ -54,9 +54,11 @@ function createServer({ frameAncestorsValue = process.env.FRAME_ANCESTORS || "" 
 
     let rel = pathname.replace(/^\/+/, "");
     if (rel === "" || rel.endsWith("/")) rel += "index.html";
-    const first = rel.split("/")[0];
+    // The allow-list is checked on the RESOLVED path: "/Views/..%2fserver.js" decodes to "Views/../server.js", whose first
+    // segment looks public but which resolves to server.js.
     const file = path.resolve(ROOT, rel);
-    if (!PUBLIC.has(first) || !file.startsWith(ROOT + path.sep)) return send(res, 404, "Not found");
+    const first = path.relative(ROOT, file).split(path.sep)[0];
+    if (!file.startsWith(ROOT + path.sep) || !PUBLIC.has(first)) return send(res, 404, "Not found");
 
     fs.stat(file, (error, stat) => {
       if (error) return send(res, 404, "Not found");
