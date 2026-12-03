@@ -54,6 +54,43 @@
     border-radius: 8px;
 }
 
+/* Accent-coloured table scrollbars (same in light and dark mode).
+   Chrome/Edge/Safari: custom ::-webkit-scrollbar, no arrow buttons, thumb fills the track. */
+.markdown-body .table-scroll::-webkit-scrollbar,
+.markdown-body .message-content > table::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.markdown-body .table-scroll::-webkit-scrollbar-button,
+.markdown-body .message-content > table::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+.markdown-body .table-scroll::-webkit-scrollbar-track,
+.markdown-body .message-content > table::-webkit-scrollbar-track,
+.markdown-body .table-scroll::-webkit-scrollbar-corner,
+.markdown-body .message-content > table::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+.markdown-body .table-scroll::-webkit-scrollbar-thumb,
+.markdown-body .message-content > table::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: 999px;
+}
+
+/* Firefox only: setting these in Chrome/Edge would disable the rules above and bring the arrows back */
+@supports (-moz-appearance: none) {
+    .markdown-body .table-scroll,
+    .markdown-body .message-content > table {
+        scrollbar-color: var(--accent) transparent;
+        scrollbar-width: thin;
+    }
+}
+
 .markdown-body table th,
 .markdown-body table td {
     overflow-wrap: normal;
