@@ -433,6 +433,7 @@ window.HomeController = {
     try {
       // The n8n chat webhook answers only a signed-in JARC person: it checks this Microsoft token (authController.js).
       const [config, accessToken] = await Promise.all([window.AuthController.config(), window.AuthController.getAccessToken()]);
+      const fetchStartedAt = this.startThinkingTimer(thinkingId);
       const response = await fetch(
         config.chatWebhookUrl,
         {
@@ -465,6 +466,7 @@ window.HomeController = {
       if (response.status === 401) throw window.AuthController.signInRequired();
       if (!response.ok) throw new Error(`Chat request failed (HTTP ${response.status}).`);
       const body = await response.json();
+      const elapsedMs = performance.now() - fetchStartedAt;
       const data = Array.isArray(body) ? body[0] : body; // n8n may wrap the reply in an array
       const replyContent = this.getReplyContent(data);
       const hasImageReply = this.hasImageReply(data, replyContent);
@@ -475,7 +477,7 @@ window.HomeController = {
       }
 
       this.removeThinkingMessage(thinkingId);
-      this.addAssistantMessage(replyContent, data.meta?.execution_id);
+      this.addAssistantMessage(replyContent, data.meta?.execution_id, elapsedMs);
 
       if (wantsPdf) this.openPdfPanel();
 
@@ -738,6 +740,7 @@ window.HomeController = {
         <div class="chat-bubble assistant thinking-bubble" aria-live="polite">
           <span class="thinking-label">${label}</span>
           <span class="thinking-dots"><span></span><span></span><span></span></span>
+          <span class="thinking-timer" aria-hidden="true">0.000s</span>
         </div>
       </div>
     `;
@@ -766,7 +769,21 @@ window.HomeController = {
     if (thinkingLabel) thinkingLabel.textContent = label;
   },
 
+  // Counts the seconds since the chat request was sent, on the right of the thinking bubble
+  startThinkingTimer(thinkingId) {
+    const startedAt = performance.now();
+    clearInterval(this.thinkingTimer);
+    this.thinkingTimer = setInterval(() => {
+      // Looked up on every tick: adding a message rebuilds the chat's elements
+      const timer = document.querySelector(`#${thinkingId} .thinking-timer`);
+      if (!timer) return clearInterval(this.thinkingTimer);
+      timer.textContent = `${((performance.now() - startedAt) / 1000).toFixed(3)}s`;
+    }, 47); // an uneven step, so the last digits keep changing
+    return startedAt;
+  },
+
   removeThinkingMessage(thinkingId) {
+    clearInterval(this.thinkingTimer);
     if (!thinkingId) return;
     const thinkingMessage = document.getElementById(thinkingId);
     if (thinkingMessage) thinkingMessage.remove();
@@ -815,7 +832,7 @@ window.HomeController = {
     return image.url || image.src || image.dataUrl || image.data_url || '';
   },
 
-  addAssistantMessage(message, executionId) {
+  addAssistantMessage(message, executionId, elapsedMs) {
     const history = document.getElementById("chat-history");
     if (!history) return;
 
@@ -826,7 +843,7 @@ window.HomeController = {
       <div class="chat-row assistant" data-message-role="assistant">
         <div class="chat-bubble assistant markdown-body"${executionAttr}>
           <div class="message-content">${html}</div>
-          ${this.getMessageActionsHtml('assistant')}
+          ${this.getMessageActionsHtml('assistant', elapsedMs)}
         </div>
       </div>
     `;
@@ -886,8 +903,18 @@ window.HomeController = {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   },
 
-  getMessageActionsHtml(role) {
+  // elapsedMs: how long the reply took, shown as a tooltip like n8n's (12.123s); left out for messages that are not replies
+  getMessageActionsHtml(role, elapsedMs) {
     const retryLabel = role === 'user' ? 'Retry' : 'Regenerate';
+    const date = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    const elapsed = Number.isFinite(elapsedMs) ? `${(elapsedMs / 1000).toFixed(3)}s` : '';
+    const metaHtml = role === 'assistant' ? `
+        <span class="message-meta">
+          <span class="message-date">${date}</span>
+          ${elapsed ? `<button class="message-time-btn" type="button" aria-label="Response time: ${elapsed}" data-tooltip="${elapsed}">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          </button>` : ''}
+        </span>` : '';
     return `
       <div class="message-actions">
         ${this.getMessageActionButton('star', 'Star message')}
@@ -895,7 +922,7 @@ window.HomeController = {
         ${role === 'assistant' ? `${this.getMessageActionButton('feedback-up', 'Mark helpful')}${this.getMessageActionButton('feedback-down', 'Mark not helpful')}` : ''}
         ${role === 'user' ? this.getMessageActionButton('edit', 'Edit message') : ''}
         ${this.getMessageActionButton('retry', retryLabel)}
-        ${this.getMessageActionButton('delete', 'Delete message')}
+        ${this.getMessageActionButton('delete', 'Delete message')}${metaHtml}
       </div>
     `;
   },

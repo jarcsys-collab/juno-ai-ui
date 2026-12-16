@@ -175,6 +175,24 @@
     justify-content: center
 }
 
+/* Date and response-time icon, on the right of an assistant message's actions */
+.message-meta {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    white-space: nowrap
+}
+
+/* Only shows a tooltip, so it does not look clickable */
+.message-actions .message-time-btn,
+.chat-bubble.assistant .message-actions .message-time-btn:hover {
+    border-color: transparent;
+    background: transparent;
+    cursor: default
+}
+
 .message-actions button svg {
     width: 14px;
     height: 14px;
@@ -287,6 +305,13 @@
     align-items: center;
     gap: 9px;
     color: var(--rpanel-secondary)
+}
+
+/* Seconds since the request was sent, on the right of the thinking bubble */
+.thinking-timer {
+    margin-left: auto;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums
 }
 
 .thinking-dots {
