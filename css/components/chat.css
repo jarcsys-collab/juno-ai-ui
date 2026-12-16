@@ -1,0 +1,361 @@
+/* Home: chat messages, message actions, attachments, thinking indicator */
+.chat-row {
+    display: flex;
+    width: 100%
+}
+
+.chat-row.user {
+    justify-content: flex-end
+}
+
+.chat-row.assistant {
+    justify-content: flex-start
+}
+
+.chat-bubble {
+    max-width: min(760px, 78%);
+    font-size: 14px;
+    line-height: 1.55;
+    border-radius: 14px;
+    padding: 11px 14px;
+    overflow-wrap: anywhere
+}
+
+.chat-bubble.user {
+    background: var(--brand-teal);
+    color: #fff;
+    border-bottom-right-radius: 5px
+}
+
+.chat-bubble.assistant {
+    width: 100%;
+    max-width: 90%;
+    min-width: 0;
+    box-sizing: border-box;
+    background: var(--tile-bg);
+    border: 1px solid var(--tile-border);
+    color: var(--main-text);
+    border-bottom-left-radius: 5px
+}
+
+.chat-row.is-starred .chat-bubble {
+    box-shadow: 0 0 0 2px rgba(0, 173, 169, .2)
+}
+
+.chat-row.is-starred .chat-bubble::before {
+    content: "Starred";
+    display: block;
+    width: max-content;
+    margin-bottom: 6px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(0, 173, 169, .14);
+    color: var(--brand-teal);
+    font-size: 10px;
+    font-weight: 800
+}
+
+.chat-row.is-helpful .chat-bubble.assistant {
+    border-color: rgba(39, 174, 96, .34)
+}
+
+.chat-row.is-not-helpful .chat-bubble.assistant {
+    border-color: rgba(235, 87, 87, .34)
+}
+
+.chat-row.is-helpful .chat-bubble.assistant::after,
+.chat-row.is-not-helpful .chat-bubble.assistant::after {
+    display: block;
+    width: max-content;
+    margin-top: 7px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800
+}
+
+.chat-row.is-helpful .chat-bubble.assistant::after {
+    content: "Helpful";
+    background: rgba(39, 174, 96, .12);
+    color: #219653
+}
+
+.chat-row.is-not-helpful .chat-bubble.assistant::after {
+    content: "Marked for review";
+    background: rgba(235, 87, 87, .12);
+    color: #EB5757
+}
+
+.chat-row.chat-search-hit .chat-bubble {
+    outline: 2px solid rgba(0, 173, 169, .58);
+    outline-offset: 3px
+}
+
+.chat-row.is-editing-message .chat-bubble {
+    outline: 2px solid rgba(0, 173, 169, .28);
+    outline-offset: 3px
+}
+
+.message-content {
+    min-width: 0
+}
+
+.inline-edit-textarea {
+    width: min(520px, 100%);
+    min-height: 84px;
+    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, .12);
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1.45;
+    padding: 9px;
+    resize: vertical;
+    outline: none
+}
+
+.chat-bubble.assistant .inline-edit-textarea {
+    background: var(--icon-bg);
+    color: var(--main-text);
+    border-color: var(--icon-border)
+}
+
+.inline-edit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px
+}
+
+.inline-edit-actions button {
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 0 9px;
+    cursor: pointer
+}
+
+.inline-edit-actions button:hover {
+    background: rgba(255, 255, 255, .14)
+}
+
+.message-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+    opacity: .72;
+    flex-wrap: wrap
+}
+
+.chat-row:hover .message-actions {
+    opacity: 1
+}
+
+.message-actions button {
+    position: relative;
+    width: 26px;
+    height: 26px;
+    border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+    background: transparent;
+    color: inherit;
+    border-radius: 6px;
+    font: inherit;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center
+}
+
+.message-actions button svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none
+}
+
+.message-actions button[data-message-action="star"] svg {
+    fill: transparent
+}
+
+.message-actions button.is-selected {
+    color: var(--brand-teal);
+    border-color: rgba(0, 173, 169, .42);
+    background: rgba(0, 173, 169, .12)
+}
+
+.message-actions button[data-message-action="star"].is-selected svg {
+    fill: currentColor
+}
+
+.message-actions button:hover {
+    background: rgba(255, 255, 255, .14)
+}
+
+.chat-bubble.assistant .message-actions button:hover {
+    background: var(--icon-hover-bg)
+}
+
+.message-actions button::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 7px);
+    transform: translateX(-50%) translateY(3px);
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    background: var(--menu-bg);
+    color: var(--main-text);
+    border: 1px solid var(--menu-border);
+    box-shadow: var(--menu-shadow);
+    border-radius: 6px;
+    padding: 5px 7px;
+    font-size: 11px;
+    font-weight: 700;
+    z-index: 50;
+    transition: opacity .12s ease, transform .12s ease
+}
+
+.message-actions button:hover::after,
+.message-actions button:focus-visible::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0)
+}
+
+.chat-attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px
+}
+
+.chat-photo {
+    width: 150px;
+    max-width: 100%;
+    aspect-ratio: 4/3;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, .28);
+    display: block
+}
+
+.chat-file {
+    min-width: 240px;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .14);
+    border: 1px solid rgba(255, 255, 255, .22)
+}
+
+.chat-file-type {
+    width: 40px;
+    height: 32px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, .22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 800
+}
+
+.chat-file-meta {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1
+}
+
+.chat-file-meta strong {
+    font-size: 12.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis
+}
+
+.chat-file-meta span {
+    font-size: 11px;
+    opacity: .76
+}
+
+.chat-file-open {
+    border: none;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--brand-teal);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 6px 8px;
+    cursor: pointer;
+    flex: none
+}
+
+.thinking-bubble {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--rpanel-secondary)
+}
+
+.thinking-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px
+}
+
+.thinking-dots span {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--brand-teal);
+    animation: junoThinkingDot 1.1s ease-in-out infinite
+}
+
+.thinking-dots span:nth-child(2) {
+    animation-delay: 130ms
+}
+
+.thinking-dots span:nth-child(3) {
+    animation-delay: 260ms
+}
+
+@keyframes junoThinkingDot {
+
+    0%,
+    80%,
+    100% {
+        opacity: .32;
+        transform: translateY(0)
+    }
+
+    40% {
+        opacity: 1;
+        transform: translateY(-3px)
+    }
+}
+
+@media (prefers-reduced-motion:reduce) {
+    .thinking-dots span {
+        animation: none !important;
+        opacity: 1 !important
+    }
+}

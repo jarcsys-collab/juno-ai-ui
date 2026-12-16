@@ -1,0 +1,38 @@
+/* Base: reset, document defaults, scrollbars */
+* {
+  box-sizing: border-box
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none
+}
+
+a:hover {
+  text-decoration: underline
+}
+
+::placeholder {
+  color: #6F7C80
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2a2a2a;
+  border-radius: 6px
+}
+
+html,
+body {
+  height: 100%
+}
