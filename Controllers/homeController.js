@@ -464,7 +464,8 @@ window.HomeController = {
 
       if (response.status === 401) throw window.AuthController.signInRequired();
       if (!response.ok) throw new Error(`Chat request failed (HTTP ${response.status}).`);
-      const data = await response.json();
+      const body = await response.json();
+      const data = Array.isArray(body) ? body[0] : body; // n8n may wrap the reply in an array
       const replyContent = this.getReplyContent(data);
       const hasImageReply = this.hasImageReply(data, replyContent);
 
@@ -474,7 +475,7 @@ window.HomeController = {
       }
 
       this.removeThinkingMessage(thinkingId);
-      this.addAssistantMessage(replyContent);
+      this.addAssistantMessage(replyContent, data.meta?.execution_id);
 
       if (wantsPdf) this.openPdfPanel();
 
@@ -814,15 +815,16 @@ window.HomeController = {
     return image.url || image.src || image.dataUrl || image.data_url || '';
   },
 
-  addAssistantMessage(message) {
+  addAssistantMessage(message, executionId) {
     const history = document.getElementById("chat-history");
     if (!history) return;
 
     const html = marked.parse(message);
+    const executionAttr = executionId == null ? '' : ` data-execution-id="${this.escapeHtml(executionId)}"`;
 
     history.innerHTML += `
       <div class="chat-row assistant" data-message-role="assistant">
-        <div class="chat-bubble assistant markdown-body">
+        <div class="chat-bubble assistant markdown-body"${executionAttr}>
           <div class="message-content">${html}</div>
           ${this.getMessageActionsHtml('assistant')}
         </div>
