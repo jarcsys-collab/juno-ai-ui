@@ -3,5 +3,6 @@
   "tenantId": "dfc22d3a-9773-49e8-b017-a5d7a5fee3dd",
   "clientId": "843c9d1a-3ff9-42b1-a92c-d91d05d8f73d",
   "apiScope": "",
-  "chatWebhookUrl": "https://jarc-juno.app.n8n.cloud/webhook/chat"
+  "chatWebhookUrl": "https://jarc-juno.app.n8n.cloud/webhook/chat",
+  "chatWebhookTestUrl": "https://jarc-juno.app.n8n.cloud/webhook-test/chat"
 }

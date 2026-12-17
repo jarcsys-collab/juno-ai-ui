@@ -53,7 +53,8 @@
             tenantId,
             clientId,
             apiScope: String(raw.apiScope || '').trim() || `api://${clientId}/access_as_user`,
-            chatWebhookUrl: String(raw.chatWebhookUrl || '').trim()
+            chatWebhookUrl: String(raw.chatWebhookUrl || '').trim(),
+            chatWebhookTestUrl: String(raw.chatWebhookTestUrl || '').trim() // n8n's test webhook; used only by the dev toggle (homeController.js)
           };
         });
       return configPromise;

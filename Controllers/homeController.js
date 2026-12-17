@@ -35,6 +35,7 @@ window.HomeController = {
   ],
 
   init() {
+    this.wireDevToggles();
     this.updateActiveAgent();
     this.wireWelcome();
     this.wireComposer();
@@ -46,6 +47,49 @@ window.HomeController = {
     this.restoreDrafts();
     this.openPendingRecentChat();
     this.updateChatHeader();
+  },
+
+  // Dev only (the page runs on this computer): the checkboxes left of the send buttons. Never shown or used in production.
+  devOptionsKey: 'juno-dev-options',
+
+  isDev() {
+    return ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+  },
+
+  getDevOptions() {
+    let saved = {};
+    if (this.isDev()) {
+      try { saved = JSON.parse(localStorage.getItem(this.devOptionsKey)) || {}; } catch (error) { saved = {}; }
+    }
+    return { randomSession: saved.randomSession === true, testUrl: saved.testUrl === true };
+  },
+
+  wireDevToggles() {
+    if (!this.isDev()) return;
+
+    document.querySelectorAll('#send-btn, #welcome-send-btn').forEach(sendButton => {
+      sendButton.insertAdjacentHTML('beforebegin', `
+        <span class="dev-toggles">
+          <input type="checkbox" data-dev-option="randomSession" aria-label="random sessionId" title="random sessionId">
+          <input type="checkbox" data-dev-option="testUrl" aria-label="Use Test URL" title="Use Test URL">
+        </span>
+      `);
+    });
+
+    const show = (options) => {
+      document.querySelectorAll('[data-dev-option]').forEach(box => { box.checked = options[box.dataset.devOption]; });
+      document.body.classList.toggle('is-test-mode', options.testUrl);
+    };
+
+    document.addEventListener('change', (event) => {
+      const box = event.target.closest?.('[data-dev-option]');
+      if (!box) return;
+      const options = { ...this.getDevOptions(), [box.dataset.devOption]: box.checked };
+      localStorage.setItem(this.devOptionsKey, JSON.stringify(options));
+      show(options);
+    });
+
+    show(this.getDevOptions());
   },
 
   wireWelcome() {
@@ -433,9 +477,11 @@ window.HomeController = {
     try {
       // The n8n chat webhook answers only a signed-in JARC person: it checks this Microsoft token (authController.js).
       const [config, accessToken] = await Promise.all([window.AuthController.config(), window.AuthController.getAccessToken()]);
+      const devOptions = this.getDevOptions();
+      if (devOptions.testUrl && !/^https:\/\//.test(config.chatWebhookTestUrl)) throw new Error('"Use Test URL" is on, but chatWebhookTestUrl is not set in juno-config.json.');
       const fetchStartedAt = this.startThinkingTimer(thinkingId);
       const response = await fetch(
-        config.chatWebhookUrl,
+        devOptions.testUrl ? config.chatWebhookTestUrl : config.chatWebhookUrl,
         {
           method: "POST",
           credentials: "omit",
@@ -446,6 +492,7 @@ window.HomeController = {
           body: JSON.stringify({
             message,
             agent,
+            ...(devOptions.randomSession ? { sessionId: crypto.randomUUID() } : {}),
             attachments: files.map(file => ({
               name: file.name,
               type: file.type,
@@ -843,7 +890,7 @@ window.HomeController = {
       <div class="chat-row assistant" data-message-role="assistant">
         <div class="chat-bubble assistant markdown-body"${executionAttr}>
           <div class="message-content">${html}</div>
-          ${this.getMessageActionsHtml('assistant', elapsedMs)}
+          ${this.getMessageActionsHtml('assistant', elapsedMs, executionId)}
         </div>
       </div>
     `;
@@ -864,12 +911,13 @@ window.HomeController = {
   },
 
   // elapsedMs: how long the reply took, shown as a tooltip like n8n's (12.123s); left out for messages that are not replies
-  getMessageActionsHtml(role, elapsedMs) {
+  getMessageActionsHtml(role, elapsedMs, executionId) {
     const retryLabel = role === 'user' ? 'Retry' : 'Regenerate';
     const date = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
     const elapsed = Number.isFinite(elapsedMs) ? `${(elapsedMs / 1000).toFixed(3)}s` : '';
     const metaHtml = role === 'assistant' ? `
         <span class="message-meta">
+          ${this.isDev() && executionId != null ? `<span class="message-execution-id" title="n8n execution id">#${this.escapeHtml(executionId)}</span>` : ''}
           <span class="message-date">${date}</span>
           ${elapsed ? `<button class="message-time-btn" type="button" aria-label="Response time: ${elapsed}" data-tooltip="${elapsed}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>

@@ -532,3 +532,36 @@
         transition: none !important
     }
 }
+
+/* Dev only: "random sessionId" and "Use Test URL" checkboxes, left of the send button */
+.dev-toggles {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: none
+}
+
+.dev-toggles input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    cursor: pointer;
+    accent-color: var(--brand-teal)
+}
+
+.dev-toggles input[data-dev-option="testUrl"] {
+    accent-color: #F08C00
+}
+
+/* Test mode: messages go to the n8n test URL, so the send buttons turn orange */
+.is-test-mode .send-btn,
+.is-test-mode #welcome-send-btn {
+    background: #F08C00;
+    border-color: #D97706;
+    color: #fff
+}
+
+.is-test-mode .send-btn:hover,
+.is-test-mode #welcome-send-btn:hover {
+    background: #D97706
+}
