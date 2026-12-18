@@ -911,6 +911,11 @@ window.HomeController = {
     });
   },
 
+  copyToClipboard(text) {
+    navigator.clipboard.writeText(text);
+    window.SidebarController?.showNotice?.('Copied to clipboard.');
+  },
+
   // elapsedMs: how long the reply took, shown as a tooltip like n8n's (12.123s); left out for messages that are not replies
   getMessageActionsHtml(role, elapsedMs, executionId) {
     const retryLabel = role === 'user' ? 'Retry' : 'Regenerate';
@@ -918,7 +923,7 @@ window.HomeController = {
     const elapsed = Number.isFinite(elapsedMs) ? `${(elapsedMs / 1000).toFixed(3)}s` : '';
     const metaHtml = role === 'assistant' ? `
         <span class="message-meta">
-          ${this.isDev() && executionId != null ? `<span class="message-execution-id" title="n8n execution id">#${this.escapeHtml(executionId)}</span>` : ''}
+          ${this.isDev() && executionId != null ? `<span class="message-execution-id" title="n8n execution id" onclick="HomeController.copyToClipboard(this.textContent.replace('#', ''))">#${this.escapeHtml(executionId)}</span>` : ''}
           <span class="message-date">${date}</span>
           ${elapsed ? `<button class="message-time-btn" type="button" aria-label="Response time: ${elapsed}" data-tooltip="${elapsed}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
