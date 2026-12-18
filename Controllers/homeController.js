@@ -900,20 +900,60 @@ window.HomeController = {
     history.scrollTop = history.scrollHeight;
   },
 
-  // Put each markdown table in a height-capped scroll box (also fixes chats saved before this existed)
+  // Put each markdown table in a height-capped scroll box with a download button (also fixes chats saved before this existed)
   wrapTables(root) {
     root.querySelectorAll('.markdown-body table').forEach(table => {
-      if (table.parentElement.classList.contains('table-scroll')) return;
-      const wrapper = document.createElement('div');
-      wrapper.className = 'table-scroll';
-      table.parentNode.insertBefore(wrapper, table);
-      wrapper.appendChild(table);
+      let wrapper = table.parentElement;
+      if (wrapper.querySelector(':scope > .table-download-btn')) return; // already done: this runs over the whole chat after every message
+      if (!wrapper.classList.contains('table-scroll')) {
+        wrapper = document.createElement('div');
+        wrapper.className = 'table-scroll';
+        table.parentNode.insertBefore(wrapper, table);
+        wrapper.appendChild(table);
+        wrapper.insertAdjacentHTML('afterbegin', `
+          <button class="table-download-btn" type="button" data-table-save aria-label="Save table as CSV" data-tooltip="Save table as CSV">
+            <svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M26.299 24.752V27.8461C26.299 29.5549 24.9138 30.9401 23.205 30.9401H7.73468C6.02588 30.9401 4.64062 29.5549 4.64062 27.8461V17.0169C4.64062 15.3081 6.02588 13.9228 7.73468 13.9228H10.8287M26.299 24.752H29.3931C31.1019 24.752 32.4872 23.3668 32.4872 21.658V10.8287C32.4872 9.11994 31.1019 7.73468 29.3931 7.73468H27.8461M26.299 24.752H13.9228C12.214 24.752 10.8287 23.3668 10.8287 21.658V13.9228M10.8287 13.9228V10.8287C10.8287 9.11994 12.214 7.73468 13.9228 7.73468H15.4698M17.0169 13.9228L21.658 18.5639L26.299 13.9228M21.658 18.5639V4.64062" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></svg>
+          </button>
+        `);
+      } else {
+        wrapper.insertAdjacentHTML('afterbegin', `
+          <button class="table-download-btn" type="button" aria-label="Download table as Excel" data-tooltip="Download table as Excel">
+            <svg viewBox="0 0 38 38" fill="none" aria-hidden="true"><path d="M6.1875 24.7523L6.1875 26.2993C6.1875 28.8625 8.26539 30.9404 10.8286 30.9404L26.2989 30.9404C28.8621 30.9404 30.94 28.8625 30.94 26.2993L30.94 24.7523M12.3756 18.5642L18.5637 24.7523L24.7519 18.5642M18.5637 24.7523L18.5637 6.18796" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        `);
+      }
+
     });
   },
 
   copyToClipboard(text) {
     navigator.clipboard.writeText(text);
     window.SidebarController?.showNotice?.('Copied to clipboard.');
+  },
+
+  getTableCsv(table) {
+    return Array.from(table.rows, row => Array.from(row.cells, cell => {
+      let value = cell.innerText.trim();
+      // Excel runs text starting with = + - @ as a formula; signed numbers and "-" placeholders are safe as they are
+      const isSafe = /^[+-]\s*(?:\p{Sc}|[A-Z]{3}\s)?\s*[\d.,]+\s*%?$|^-+$/u.test(value);
+      if (/^[=+\-@]/.test(value) && !isSafe) value = `'${value}`;
+      return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+    }).join(',')).join('\r\n');
+  },
+
+  saveTable(table) {
+    if (!table) return;
+
+    // The leading BOM makes Excel read the file as UTF-8 (₱, é, …)
+    const blob = new Blob(['\uFEFF', this.getTableCsv(table)], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'juno-table.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   },
 
   // elapsedMs: how long the reply took, shown as a tooltip like n8n's (12.123s); left out for messages that are not replies
@@ -943,7 +983,7 @@ window.HomeController = {
 
   getMessageActionButton(action, label) {
     return `
-      <button class="message-action-btn" type="button" data-message-action="${action}" aria-label="${label}" title="${label}" data-tooltip="${label}">
+      <button class="message-action-btn" type="button" data-message-action="${action}" aria-label="${label}" data-tooltip="${label}">
         ${this.getMessageActionIcon(action)}
       </button>
     `;
@@ -973,6 +1013,12 @@ window.HomeController = {
         return;
       }
 
+      const tableSave = event.target.closest('[data-table-save]');
+      if (tableSave) {
+        this.saveTable(tableSave.closest('.table-scroll')?.querySelector('table'));
+        return;
+      }
+
       const action = event.target.closest('[data-message-action]');
       if (!action) return;
 
@@ -992,7 +1038,6 @@ window.HomeController = {
         row.dataset.starred = isStarred ? 'true' : 'false';
         action.classList.toggle('is-selected', isStarred);
         action.setAttribute('aria-label', isStarred ? 'Unstar message' : 'Star message');
-        action.setAttribute('title', isStarred ? 'Unstar message' : 'Star message');
         action.dataset.tooltip = isStarred ? 'Unstar message' : 'Star message';
         window.SidebarController?.showNotice?.(isStarred ? 'Message starred.' : 'Message unstarred.');
         this.saveCurrentChatToRecents();
@@ -1281,7 +1326,7 @@ window.HomeController = {
       button.classList.add('message-action-btn');
       button.innerHTML = this.getMessageActionIcon(action);
       button.setAttribute('aria-label', label);
-      button.setAttribute('title', label);
+      button.removeAttribute('title'); // saved chats may still have one, which would show a second tooltip
       button.dataset.tooltip = label;
       button.classList.toggle('is-selected',
         (action === 'star' && row?.classList.contains('is-starred')) ||

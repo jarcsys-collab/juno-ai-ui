@@ -29,7 +29,7 @@
 
 .chat-bubble.assistant {
     width: 100%;
-    max-width: 90%;
+    max-width: 100%;
     min-width: 0;
     box-sizing: border-box;
     background: var(--tile-bg);
@@ -225,33 +225,6 @@
 
 .chat-bubble.assistant .message-actions button:hover {
     background: var(--icon-hover-bg)
-}
-
-.message-actions button::after {
-    content: attr(data-tooltip);
-    position: absolute;
-    left: 50%;
-    bottom: calc(100% + 7px);
-    transform: translateX(-50%) translateY(3px);
-    opacity: 0;
-    pointer-events: none;
-    white-space: nowrap;
-    background: var(--menu-bg);
-    color: var(--main-text);
-    border: 1px solid var(--menu-border);
-    box-shadow: var(--menu-shadow);
-    border-radius: 6px;
-    padding: 5px 7px;
-    font-size: 11px;
-    font-weight: 700;
-    z-index: 50;
-    transition: opacity .12s ease, transform .12s ease
-}
-
-.message-actions button:hover::after,
-.message-actions button:focus-visible::after {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0)
 }
 
 .chat-attachments {

@@ -24,6 +24,11 @@
 }
 
 .markdown-body .table-scroll {
+    --table-header-height: 44px;
+    --table-download-width: 44px;
+    /* One cell shared by the table and its download button; it is as wide as the table, so the button can stick */
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr);
     max-height: min(360px, 45vh);
     max-width: 100%;
     overflow: auto;
@@ -40,7 +45,79 @@
 }
 
 .markdown-body .table-scroll table {
+    grid-area: 1 / 1;
     margin: 0;
+}
+
+.markdown-body .table-scroll thead th {
+    box-sizing: border-box;
+    height: var(--table-header-height);
+}
+
+/* Room for the download button, so it never covers the last header when scrolled to the end */
+.markdown-body .table-scroll thead th:last-child {
+    padding-right: calc(var(--table-download-width) + 12px);
+}
+
+/* Stays at the top right of the scroll box, above the sticky header */
+.markdown-body .table-download-btn {
+    grid-area: 1 / 1;
+    justify-self: end;
+    align-self: start;
+    position: sticky;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--table-download-width);
+    height: calc(var(--table-header-height) - 1px);
+    padding: 0;
+    border: 0;
+    background: var(--pill-bg);
+    color: var(--icon-color);
+    cursor: pointer;
+}
+
+/* Fades out header text passing under the button */
+.markdown-body .table-download-btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 100%;
+    width: 12px;
+    background: linear-gradient(to left, var(--pill-bg), transparent);
+    pointer-events: none;
+}
+
+.markdown-body .table-download-btn svg {
+    width: 24px;
+    height: 24px;
+}
+
+.markdown-body .table-download-btn:hover {
+    color: var(--accent);
+}
+
+.markdown-body .table-download-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -4px;
+}
+
+/* Tooltip opens to the left: above the button, the scroll box would cut it off */
+.markdown-body .table-download-btn::after {
+    left: auto;
+    right: 100%;
+    bottom: auto;
+    top: 50%;
+    transform: translateX(3px) translateY(-50%);
+}
+
+.markdown-body .table-download-btn:hover::after,
+.markdown-body .table-download-btn:focus-visible::after {
+    transform: translateX(0) translateY(-50%);
 }
 
 /* Fallback: a table that never got wrapped still scrolls on its own */
