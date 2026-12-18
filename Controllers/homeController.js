@@ -487,7 +487,7 @@ window.HomeController = {
           credentials: "omit",
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${accessToken}`
+            ...(accessToken ? { "Authorization": `Bearer ${accessToken}` } : {}) // no token only when disableSignIn is on (local testing)
           },
           body: JSON.stringify({
             message,
@@ -510,6 +510,7 @@ window.HomeController = {
         }
       );
 
+      if (response.status === 401 && config.disableSignIn) throw new Error('The chat webhook asked for a sign-in (HTTP 401), but disableSignIn is on in juno-config.json.');
       if (response.status === 401) throw window.AuthController.signInRequired();
       if (!response.ok) throw new Error(`Chat request failed (HTTP ${response.status}).`);
       const body = await response.json();

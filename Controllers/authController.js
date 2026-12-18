@@ -8,6 +8,8 @@
 //   Chat                every request carries a Microsoft access token for Juno's API (getAccessToken); the n8n
 //                       webhook checks it (n8n/verify-entra-token.js in the OneJarc repo). That check is what protects
 //                       Juno: the page checks below only decide which screen to show.
+//   Local testing       "disableSignIn": true in juno-config.json turns sign-in off, but only when the page runs on this
+//                       computer (localhost): no sign-in screen and no token on chat requests. Ignored everywhere else.
 //   Storage             sessionStorage only (MSAL's cache and the signed-in name): it ends with the tab.
 (function () {
   const script = document.currentScript;
@@ -20,6 +22,7 @@
   const LOGIN_HINT = /^[^\s@]{1,64}@[^\s@]{1,189}$/;
   const framed = (() => { try { return window.self !== window.top; } catch { return true; } })();
   const onLoginPage = /\/Views\/Login\/(index\.html)?$/.test(window.location.pathname);
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
 
   const session = {
     get(key) { try { return sessionStorage.getItem(key); } catch { return null; } },
@@ -53,6 +56,7 @@
             tenantId,
             clientId,
             apiScope: String(raw.apiScope || '').trim() || `api://${clientId}/access_as_user`,
+            disableSignIn: local && raw.disableSignIn === true, // never true on a deployed site, whatever the file says
             chatWebhookUrl: String(raw.chatWebhookUrl || '').trim(),
             chatWebhookTestUrl: String(raw.chatWebhookTestUrl || '').trim() // n8n's test webhook; used only by the dev toggle (homeController.js)
           };
@@ -90,9 +94,12 @@
     },
 
     // An access token for Juno's API (the chat). Throws { code: 'SIGN_IN_REQUIRED' } when Microsoft needs the person.
+    // '' when sign-in is switched off for local testing: the chat request then goes out without a token.
     async getAccessToken() {
       let app, config;
-      try { [app, config] = await Promise.all([this.app(), this.config()]); } catch (error) { throw this.signInRequired(error); }
+      try { config = await this.config(); } catch (error) { throw this.signInRequired(error); }
+      if (config.disableSignIn) return '';
+      try { app = await this.app(); } catch (error) { throw this.signInRequired(error); }
       const account = this.account(app, config);
       if (!account) throw this.signInRequired();
       try {
@@ -158,7 +165,14 @@
     },
 
     protect() {
-      if (!onLoginPage && !this.isLoggedIn()) this.goToLogin();
+      if (onLoginPage || this.isLoggedIn()) return;
+      if (!local) return this.goToLogin();
+      // On this computer the config file may switch sign-in off: the page stays hidden until the file has been read.
+      document.documentElement.style.visibility = 'hidden';
+      this.config().then((config) => config.disableSignIn, () => false).then((off) => {
+        if (off) document.documentElement.style.visibility = '';
+        else this.goToLogin();
+      });
     }
   };
 

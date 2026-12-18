@@ -27,6 +27,7 @@ window.LoginController = {
     let app, config;
     try {
       config = await auth.config();
+      if (config.disableSignIn) return window.location.replace(auth.homeUrl); // local testing without sign-in
       if (!auth.isConfigured(config)) {
         busy(true, '');
         show("Juno's Microsoft sign-in isn't set up yet. An administrator needs to fill in juno-config.json.");
