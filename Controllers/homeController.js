@@ -478,7 +478,7 @@ window.HomeController = {
       // The n8n chat webhook answers only a signed-in JARC person: it checks this Microsoft token (authController.js).
       const [config, accessToken] = await Promise.all([window.AuthController.config(), window.AuthController.getAccessToken()]);
       const devOptions = this.getDevOptions();
-      if (devOptions.testUrl && !/^https:\/\//.test(config.chatWebhookTestUrl)) throw new Error('"Use Test URL" is on, but chatWebhookTestUrl is not set in juno-config.json.');
+      if (devOptions.testUrl && !/^https?:\/\//.test(config.chatWebhookTestUrl)) throw new Error('"Use Test URL" is on, but chatWebhookTestUrl is not set in juno-config.json.');
       const fetchStartedAt = this.startThinkingTimer(thinkingId);
       const response = await fetch(
         devOptions.testUrl ? config.chatWebhookTestUrl : config.chatWebhookUrl,
