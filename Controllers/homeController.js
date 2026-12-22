@@ -694,8 +694,8 @@ window.HomeController = {
   },
 
   loadRecentChat(chatId) {
-    const chats = window.SidebarController.getRecentChats();
-    const chat = chats.find(item => item.id === chatId);
+    const chat = window.SidebarController.getRecentChats()
+      .find(item => item.id === chatId);
     const history = document.getElementById('chat-history');
     if (!chat || !history) return;
 
@@ -959,6 +959,7 @@ window.HomeController = {
     const retryLabel = role === 'user' ? 'Retry' : 'Regenerate';
     const date = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
     const elapsed = Number.isFinite(elapsedMs) ? `${(elapsedMs / 1000).toFixed(3)}s` : '';
+    // TODO: <span data-copy="${this.escapeHtml(executionId)}"> ..closest("[data-copy]")
     const metaHtml = role === 'assistant' ? `
         <span class="message-meta">
           ${this.isDev() && executionId != null ? `<span class="message-execution-id" title="n8n execution id" onclick="HomeController.copyToClipboard(this.textContent.replace('#', ''))">#${this.escapeHtml(executionId)}</span>` : ''}
