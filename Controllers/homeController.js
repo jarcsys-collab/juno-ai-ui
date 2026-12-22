@@ -694,9 +694,7 @@ window.HomeController = {
   },
 
   loadRecentChat(chatId) {
-    const chats = window.SidebarController
-      ? window.SidebarController.getRecentChats()
-      : JSON.parse(localStorage.getItem('juno-recent-chats') || '[]');
+    const chats = window.SidebarController.getRecentChats();
     const chat = chats.find(item => item.id === chatId);
     const history = document.getElementById('chat-history');
     if (!chat || !history) return;
